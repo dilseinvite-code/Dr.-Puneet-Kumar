@@ -3,6 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Start the verified homepage hero image before the application bundle loads.
+         Server-injected CMS metadata takes precedence when available. -->
+    <script>
+      (function () {
+        if (window.location.pathname !== '/' ||
+            document.querySelector('meta[name="app-hero-image"]')) return;
+        var heroUrl = 'https://dislmomhaxbbfjjtallr.supabase.co/storage/v1/object/public/website-media/website/media/img-1791529567856-1c18f8c5e57f.png';
+        var connection = document.createElement('link');
+        connection.rel = 'preconnect';
+        connection.href = new URL(heroUrl).origin;
+        document.head.appendChild(connection);
+        var preload = document.createElement('link');
+        preload.rel = 'preload';
+        preload.as = 'image';
+        preload.href = heroUrl;
+        preload.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(preload);
+        var heroMeta = document.createElement('meta');
+        heroMeta.name = 'app-hero-image';
+        heroMeta.content = heroUrl;
+        document.head.appendChild(heroMeta);
+      })();
+    </script>
     <meta name="app-public-origin" content="" />
     <title>Dr. Puneet Kumar | Senior Physician & Diabetes Specialist</title>
     <meta name="description" content="Official website of Dr. Puneet Kumar, Senior Physician & Diabetes Specialist in Mohali. Evidence-based care for diabetes, hypertension, and internal medicine." />
