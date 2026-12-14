@@ -33,6 +33,21 @@ function getServerHeroImage(): string | null {
   return isValidImageUrl(content) ? content! : null;
 }
 
+// Public, existing clinic photo; no credentials or new storage objects required.
+const DEFAULT_HERO_IMAGE = 'https://dislmomhaxbbfjjtallr.supabase.co/storage/v1/object/public/website-media/website/media/img-1791529605707-b70698620d24.jpeg';
+
+// Start the fallback request as soon as the homepage module is evaluated.
+if (typeof document !== 'undefined' &&
+    window.location.pathname === '/' &&
+    !getServerHeroImage()) {
+  const preload = document.createElement('link');
+  preload.rel = 'preload';
+  preload.as = 'image';
+  preload.href = DEFAULT_HERO_IMAGE;
+  preload.setAttribute('fetchpriority', 'high');
+  document.head.appendChild(preload);
+}
+
 export const HeroSection: React.FC = () => {
   const { data, openAppointmentModal } = useSite();
   const { hero, settings } = data;
@@ -43,12 +58,13 @@ export const HeroSection: React.FC = () => {
   const yContent = useTransform(scrollY, [0, 800], [0, -25]);
   const opacityBg = useTransform(scrollY, [0, 600], [1, 0.4]);
 
-  // Priority: 1. Server-injected hero image, 2. Valid CMS hero image, 3. No image
+  // Render immediately even when the initial public content request is still pending.
+  // A valid CMS image takes priority so future admin photo updates remain effective.
   const serverHeroImage = React.useMemo(() => getServerHeroImage(), []);
   const cmsHeroImage = isValidImageUrl(hero.doctorPhotoUrl)
-    ? hero.doctorPhotoUrl
+    ? hero.doctorPhotoUrl.trim()
     : null;
-  const photoUrl = serverHeroImage || cmsHeroImage || null;
+  const photoUrl = cmsHeroImage || serverHeroImage || DEFAULT_HERO_IMAGE;
 
   return (
     <section className="relative lg:min-h-screen flex flex-col justify-center overflow-hidden bg-slate-900" id="hero">
