@@ -13,6 +13,9 @@ import {
 export const AboutDoctor: React.FC = () => {
   const { data, navigate } = useSite();
   const { doctorProfile } = data;
+  // Keep the verified profile photo available during initial CMS hydration.
+  // The current admin-configured image always takes priority when present.
+  const profilePhotoUrl = doctorProfile.photoUrl?.trim() || 'https://dislmomhaxbbfjjtallr.supabase.co/storage/v1/object/public/website-media/website/media/img-1791529605707-b70698620d24.jpeg';
 
   const highlights = [
     { label: 'Experience', value: '15+ Years', icon: Award },
@@ -39,8 +42,11 @@ export const AboutDoctor: React.FC = () => {
             <div className="relative aspect-[4/5] rounded-[3rem] overflow-hidden shadow-2xl group">
               <div className="absolute inset-0 bg-blue-900/10 group-hover:bg-transparent transition-colors duration-700" />
               <img
-                src={doctorProfile.photoUrl}
+                src={profilePhotoUrl}
                 alt={doctorProfile.name}
+                loading="eager"
+                fetchPriority="auto"
+                decoding="async"
                 className="w-full h-full object-cover object-right transition-transform duration-700 group-hover:scale-105"
               />
             </div>
